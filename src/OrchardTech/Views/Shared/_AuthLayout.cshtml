@@ -1,0 +1,34 @@
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>@ViewData["Title"] · Orchard Tech</title>
+    <link rel="icon" href="~/imgs/orchard-tech.png" type="image/png" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+</head>
+<body class="auth-page">
+    <partial name="_Toast" />
+    <div class="auth-frame">
+        <aside class="auth-cover">
+            <partial name="_Brand" />
+            <div class="auth-cover-copy">
+                <p>Tài khoản<br />Orchard Tech<span>.</span></p>
+            </div>
+            <img class="auth-device" src="~/imgs/mac/macbookair-m4-13.png" alt="" />
+        </aside>
+        <main class="auth-main">
+            <div class="auth-panel">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+</body>
+</html>

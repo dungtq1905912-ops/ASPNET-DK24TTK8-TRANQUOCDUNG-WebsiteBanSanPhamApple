@@ -1,0 +1,52 @@
+@model SanPham
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    var isEdit = Model.SanPhamId > 0;
+    var cats = ViewBag.Cats as IEnumerable<DanhMuc> ?? Enumerable.Empty<DanhMuc>();
+    var categories = new SelectList(cats, nameof(DanhMuc.DanhMucId), nameof(DanhMuc.Ten));
+}
+<div class="page-heading"><h1>@ViewData["Title"]</h1></div>
+<div class="surface admin-edit">
+    @if (TempData["err"] is string error)
+    {
+        <p class="form-notice notice-error" role="alert">@error</p>
+    }
+    <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.SanPhamId : (int?)null)" method="post" class="form-stack" novalidate>
+        <div asp-validation-summary="ModelOnly" class="field-error" aria-live="polite"></div>
+        @if (isEdit)
+        {
+            <input type="hidden" asp-for="SanPhamId" />
+        }
+        <div>
+            <label asp-for="Ten" class="form-label">Tên sản phẩm</label>
+            <input asp-for="Ten" class="form-control" />
+            <span class="field-error" asp-validation-for="Ten"></span>
+        </div>
+        <div class="auth-fields-pair">
+            <div>
+                <label asp-for="DanhMucId" class="form-label">Danh mục</label>
+                <select asp-for="DanhMucId" asp-items="categories" class="form-select"><option value="">Chọn danh mục</option></select>
+                <span class="field-error" asp-validation-for="DanhMucId"></span>
+            </div>
+            <div>
+                <label asp-for="GiaBan" class="form-label">Giá bán (₫)</label>
+                <input asp-for="GiaBan" type="number" step="0.01" min="0" class="form-control" />
+                <span class="field-error" asp-validation-for="GiaBan"></span>
+            </div>
+        </div>
+        <div>
+            <label asp-for="HinhAnh" class="form-label">Đường dẫn ảnh</label>
+            <input asp-for="HinhAnh" class="form-control" />
+            <span class="field-error" asp-validation-for="HinhAnh"></span>
+        </div>
+        <div>
+            <label asp-for="MoTa" class="form-label">Mô tả</label>
+            <textarea asp-for="MoTa" class="form-control" rows="4"></textarea>
+            <span class="field-error" asp-validation-for="MoTa"></span>
+        </div>
+        <div class="admin-actions">
+            <button class="button button-primary" type="submit">@(isEdit ? "Lưu thay đổi" : "Thêm sản phẩm")</button>
+            <a asp-action="Index" class="button button-secondary">Quay lại</a>
+        </div>
+    </form>
+</div>

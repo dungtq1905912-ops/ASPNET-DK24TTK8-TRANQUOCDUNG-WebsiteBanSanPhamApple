@@ -1,0 +1,104 @@
+@model OrchardTech.Controllers.OrderDetailVM
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+}
+<nav class="trail" aria-label="Đường dẫn">
+    <a asp-action="Index">Đơn hàng</a><span aria-hidden="true">/</span><span aria-current="page">@Model.MaDon</span>
+</nav>
+<div class="catalog-heading">
+    <div class="page-heading">
+        <h1>Đơn @Model.MaDon</h1>
+        <p>@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+    <span class="status-label">@DonHang.StatusText(Model.TrangThai)</span>
+</div>
+@if (TempData["ok"] is string notice)
+{
+    <p class="form-notice" role="status">@notice</p>
+}
+@if (TempData["err"] is string error)
+{
+    <p class="form-notice notice-error" role="alert">@error</p>
+}
+<div class="order-columns admin-order-columns">
+    <div class="vstack gap-3">
+        <section class="surface">
+            <h2>Sản phẩm (@Model.Items.Count)</h2>
+            <ul class="line-list summary-lines">
+                @foreach (var item in Model.Items)
+                {
+                    <li>
+                        <div class="line-product">
+                            <span class="line-image">
+                                @if (!string.IsNullOrWhiteSpace(item.HinhAnh))
+                                {
+                                    <img src="@Url.Content(item.HinhAnh)" alt="" />
+                                }
+                            </span>
+                            <span><strong>@item.Ten</strong><small>Số lượng @item.SoLuong · @item.DonGia.ToString("N0", vi) ₫ / sản phẩm</small></span>
+                        </div>
+                        <strong>@item.ThanhTien.ToString("N0", vi) ₫</strong>
+                    </li>
+                }
+            </ul>
+            <dl class="cost-list"><div class="cost-total"><dt>Tổng tiền</dt><dd>@Model.TongTien.ToString("N0", vi) ₫</dd></div></dl>
+        </section>
+        <section class="surface">
+            <div class="section-heading">
+                <h2>Thông tin người nhận</h2>
+                <button class="button button-secondary" type="button" data-bs-toggle="modal" data-bs-target="#editInfoModal">Sửa</button>
+            </div>
+            <dl class="order-meta mb-0">
+                <div><dt>Họ và tên</dt><dd>@Model.HoTen</dd></div>
+                <div><dt>Số điện thoại</dt><dd>@Model.DienThoai</dd></div>
+                <div><dt>Địa chỉ</dt><dd>@Model.DiaChi</dd></div>
+                @if (!string.IsNullOrWhiteSpace(Model.GhiChu))
+                {
+                    <div><dt>Ghi chú</dt><dd>@Model.GhiChu</dd></div>
+                }
+            </dl>
+        </section>
+    </div>
+    <section class="surface">
+        <form asp-action="UpdateStatus" asp-route-id="@Model.DonHangId" method="post" class="form-stack" novalidate>
+            <h2>Cập nhật trạng thái</h2>
+            <div>
+                <label for="order-status" class="form-label">Trạng thái</label>
+                <select id="order-status" name="status" class="form-select">
+                    @for (var status = 0; status <= 4; status++)
+                    {
+                        <option value="@status" selected="@(Model.TrangThai == status)">@DonHang.StatusText(status)</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="order-note" class="form-label">Ghi chú đơn hàng</label>
+                <textarea id="order-note" name="note" rows="3" maxlength="500" class="form-control">@Model.GhiChu</textarea>
+            </div>
+            <button class="button button-primary" type="submit">Lưu trạng thái</button>
+        </form>
+    </section>
+</div>
+<div class="modal fade" id="editInfoModal" tabindex="-1" aria-labelledby="editInfoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="editInfoModalLabel">Sửa thông tin người nhận</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <form asp-action="UpdateInfo" asp-route-id="@Model.DonHangId" method="post" novalidate>
+                <div class="modal-body form-stack">
+                    <div><label for="recipient-name" class="form-label">Họ và tên</label><input id="recipient-name" name="HoTen" class="form-control" maxlength="150" value="@Model.HoTen" /></div>
+                    <div><label for="recipient-phone" class="form-label">Số điện thoại</label><input id="recipient-phone" name="DienThoai" type="tel" class="form-control" maxlength="20" value="@Model.DienThoai" /></div>
+                    <div><label for="recipient-address" class="form-label">Địa chỉ</label><input id="recipient-address" name="DiaChi" class="form-control" maxlength="250" value="@Model.DiaChi" /></div>
+                    <div><label for="recipient-note" class="form-label">Ghi chú</label><textarea id="recipient-note" name="GhiChu" rows="3" class="form-control" maxlength="500">@Model.GhiChu</textarea></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="button button-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button class="button button-primary" type="submit">Lưu thông tin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

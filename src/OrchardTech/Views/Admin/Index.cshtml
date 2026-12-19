@@ -1,0 +1,72 @@
+@model OrchardTech.Controllers.DashboardVM
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Tổng quan";
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+    var periods = new (string Key, string Text)[] {
+        ("today", "Hôm nay"), ("yesterday", "Hôm qua"), ("week", "7 ngày qua"),
+        ("month", "30 ngày qua"), ("quarter", "3 tháng qua"), ("year", "Năm nay"), ("all", "Tất cả")
+    };
+    var figures = new[] {
+        ("Doanh thu đơn hoàn thành", Model.TotalRevenue.ToString("N0", vi) + " ₫"),
+        ("Tổng đơn hàng", Model.TotalOrders.ToString("N0", vi)),
+        ("Đơn chờ xử lý", Model.PendingOrders.ToString("N0", vi))
+    };
+}
+<div class="catalog-heading">
+    <div class="page-heading"><h1>Tổng quan</h1></div>
+    <form asp-action="Index" method="get" class="sort-form">
+        <div>
+            <label for="period" class="form-label">Khoảng thời gian</label>
+            <select name="period" id="period" class="form-select">
+                @foreach (var period in periods)
+                {
+                    <option value="@period.Key" selected="@(period.Key == Model.Period)">@period.Text</option>
+                }
+            </select>
+        </div>
+        <button class="button button-secondary" type="submit">Áp dụng</button>
+    </form>
+</div>
+<div class="admin-links">
+    @foreach (var figure in figures)
+    {
+        <div class="surface admin-figure">
+            <strong>@figure.Item1</strong>
+            <span>@figure.Item2</span>
+        </div>
+    }
+</div>
+<section class="admin-stats">
+    <div class="section-heading"><h2>Sản phẩm bán chạy</h2></div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th scope="col">Sản phẩm</th><th scope="col" class="text-end">Đã bán</th><th scope="col" class="text-end">Doanh thu</th><th scope="col" class="text-end">Giá trung bình</th></tr></thead>
+            <tbody>
+                @foreach (var item in Model.TopByQty)
+                {
+                    <tr>
+                        <td>
+                            <div class="line-product">
+                                <span class="line-image">
+                                    @if (!string.IsNullOrWhiteSpace(item.HinhAnh))
+                                    {
+                                        <img src="@Url.Content(item.HinhAnh)" alt="" />
+                                    }
+                                </span>
+                                <strong>@item.Ten</strong>
+                            </div>
+                        </td>
+                        <td class="text-end">@item.SoLuongBan.ToString("N0", vi)</td>
+                        <td class="text-end text-nowrap">@item.TongDoanhThu.ToString("N0", vi) ₫</td>
+                        <td class="text-end text-nowrap">@item.GiaTrungBinh.ToString("N0", vi) ₫</td>
+                    </tr>
+                }
+                @if (Model.TopByQty.Count == 0)
+                {
+                    <tr><td colspan="4">Chưa có dữ liệu trong khoảng thời gian này.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

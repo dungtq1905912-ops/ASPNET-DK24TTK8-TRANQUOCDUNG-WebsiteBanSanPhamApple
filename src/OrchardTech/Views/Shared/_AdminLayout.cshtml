@@ -1,0 +1,59 @@
+@{
+    Layout = null;
+    var title = ViewData["Title"] as string ?? "Quản trị";
+    var activeController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title · Quản trị Orchard Tech</title>
+    <link rel="icon" href="~/imgs/orchard-tech.png" type="image/png" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin-page">
+    <partial name="_Toast" />
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <div class="admin-frame">
+        <aside class="admin-rail">
+            <partial name="_Brand" />
+            <div class="admin-rail-label">Quản trị cửa hàng</div>
+            <nav class="admin-nav" aria-label="Quản trị cửa hàng">
+                <a asp-controller="Admin" asp-action="Index" aria-current="@(activeController == "Admin" ? "page" : null)">Tổng quan</a>
+                <a asp-controller="OrdersAdmin" asp-action="Index" aria-current="@(activeController == "OrdersAdmin" ? "page" : null)">Đơn hàng</a>
+                <a asp-controller="ProductsAdmin" asp-action="Index" aria-current="@(activeController == "ProductsAdmin" ? "page" : null)">Sản phẩm</a>
+                <a asp-controller="CategoriesAdmin" asp-action="Index" aria-current="@(activeController == "CategoriesAdmin" ? "page" : null)">Danh mục</a>
+                <a asp-controller="UsersAdmin" asp-action="Index" aria-current="@(activeController == "UsersAdmin" ? "page" : null)">Quản lý người dùng</a>
+                <a asp-controller="Account" asp-action="AdminProfile" aria-current="@(activeController == "Account" ? "page" : null)">Hồ sơ cá nhân</a>
+            </nav>
+            <form asp-controller="Account" asp-action="Logout" method="post" class="admin-signout">
+                <button type="submit" class="justify-content-center">Đăng xuất</button>
+            </form>
+        </aside>
+        <main id="main-content" class="admin-main">
+            <header class="admin-topbar">
+                <span>Khu vực quản trị</span>
+                <span><a class="text-link" asp-controller="Account" asp-action="AdminProfile">@User.Identity?.Name</a></span>
+            </header>
+            <div class="admin-content">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+    <dialog id="confirm-delete" class="surface admin-dialog" aria-labelledby="confirm-delete-title">
+        <h2 id="confirm-delete-title">Xác nhận xóa</h2>
+        <p></p>
+        <form method="dialog" class="admin-actions">
+            <button type="submit" value="cancel" class="button button-secondary" autofocus>Hủy</button>
+            <button type="submit" value="delete" class="button button-danger">Xóa</button>
+        </form>
+    </dialog>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

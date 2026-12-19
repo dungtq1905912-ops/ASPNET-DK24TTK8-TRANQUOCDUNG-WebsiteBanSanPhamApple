@@ -1,0 +1,55 @@
+@model OrchardTech.Models.ViewModels.ProductDetailVM
+@using System.Globalization
+@{
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+<nav class="trail" aria-label="Đường dẫn">
+    <a asp-controller="Home" asp-action="Index">Cửa hàng</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">@(Model.DanhMucTen ?? "Sản phẩm")</span>
+</nav>
+<section class="product-detail">
+    <div class="detail-image">
+        @if (!string.IsNullOrWhiteSpace(Model.HinhAnh))
+        {
+            <img src="@Url.Content(Model.HinhAnh)" alt="@Model.Ten" />
+        }
+        else
+        {
+            <span>Chưa có hình ảnh</span>
+        }
+    </div>
+    <div class="detail-copy">
+        @if (!string.IsNullOrWhiteSpace(Model.DanhMucTen))
+        {
+            <span class="eyebrow">@Model.DanhMucTen</span>
+        }
+        <h1>@Model.Ten</h1>
+        <strong class="detail-price">@Model.GiaBan.ToString("N0", vi) ₫</strong>
+        <form class="product-purchase" asp-controller="Cart" asp-action="Add" asp-route-id="@Model.Id" method="post" novalidate>
+            <input type="hidden" name="returnUrl" value="@Url.Action("Detail", "Products", new { id = Model.Id })" />
+            <div>
+                <label for="product-quantity" class="form-label">Số lượng</label>
+                <input type="number" class="form-control" id="product-quantity" name="qty" value="1" min="1" />
+            </div>
+            <button class="button button-primary" type="submit">Thêm vào giỏ <span aria-hidden="true">→</span></button>
+        </form>
+        <a class="text-link" asp-controller="Cart" asp-action="Index">Xem giỏ hàng</a>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.MoTa))
+{
+    <section class="surface detail-description">
+        <h2>Mô tả sản phẩm</h2>
+        <p>@Model.MoTa</p>
+    </section>
+}
+@if (Model.Related?.Any() == true)
+{
+    <section class="store-section">
+        <div class="section-heading"><h2>Sản phẩm liên quan</h2></div>
+        <partial name="_ProductGrid" model="Model.Related" />
+    </section>
+}

@@ -1,0 +1,57 @@
+@model OrchardTech.Models.ViewModels.HomeIndexVM
+@{
+    ViewData["Title"] = "Cửa hàng";
+    var groups = new[]
+    {
+        (Id: 1, Name: "iPhone", Items: Model.Iphones, Picture: "~/imgs/iPhone/iphone-17-xanh-la.png", Style: "explore-phone"),
+        (Id: 3, Name: "Mac", Items: Model.Macbooks, Picture: "~/imgs/mac/macbookair-m4-13.png", Style: "explore-mac"),
+        (Id: 2, Name: "iPad", Items: Model.Ipads, Picture: "~/imgs/ipad/ipadair-m2-11.png", Style: "explore-ipad")
+    };
+}
+
+<section class="store-hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+        <div class="eyebrow">iPhone 17 Pro</div>
+        <h1 id="hero-title">Cầm trên tay.<br />Khác biệt <em>từng nét.</em></h1>
+        <p>Khám phá iPhone 17 Pro và chọn chiếc iPhone phù hợp với bạn.</p>
+        <a class="button button-mint" asp-controller="Products" asp-action="Category" asp-route-id="1">
+            Khám phá iPhone <span aria-hidden="true">→</span>
+        </a>
+    </div>
+    <div class="hero-visual">
+        <div class="hero-orbit"></div>
+        <img src="~/imgs/iPhone/iphone-17-pro-blue.png" alt="iPhone 17 Pro màu xanh đậm" fetchpriority="high" />
+    </div>
+</section>
+
+<section class="store-section" aria-labelledby="category-title">
+    <div class="section-heading">
+        <h2 id="category-title">Chọn dòng sản phẩm</h2>
+    </div>
+    <div class="explore-grid">
+        @foreach (var group in groups)
+        {
+            <a class="explore-card @group.Style" asp-controller="Products" asp-action="Category" asp-route-id="@group.Id">
+                <div>
+                    <h3>@group.Name</h3>
+                    <span>Xem sản phẩm <span aria-hidden="true">→</span></span>
+                </div>
+                <img src="@Url.Content(group.Picture)" alt="" />
+            </a>
+        }
+    </div>
+</section>
+
+@foreach (var group in groups)
+{
+    if (group.Items.Count == 0)
+        continue;
+
+    <section class="store-section" aria-labelledby="heading-@group.Id">
+        <div class="section-heading">
+            <h2 id="heading-@group.Id">@group.Name</h2>
+            <a class="text-link" asp-controller="Products" asp-action="Category" asp-route-id="@group.Id">Xem tất cả <span aria-hidden="true">→</span></a>
+        </div>
+        <partial name="_ProductGrid" model="group.Items" />
+    </section>
+}

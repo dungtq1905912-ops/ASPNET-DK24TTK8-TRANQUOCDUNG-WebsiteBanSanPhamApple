@@ -1,0 +1,58 @@
+@model DonHang
+@using System.Globalization
+@{
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var payment = Model.PhuongThucThanhToan?.ToUpperInvariant() switch
+    {
+        "COD" => "Thanh toán khi nhận hàng",
+        "BANK" => "Chuyển khoản ngân hàng",
+        "VNPAY" => "VNPay / mã QR",
+        _ => Model.PhuongThucThanhToan
+    };
+}
+
+<div class="receipt-meta">
+    <strong>Mã đơn @Model.MaDon</strong>
+    <span>Đặt lúc @Model.NgayTao.ToString("HH:mm · dd/MM/yyyy")</span>
+    <span class="status-label status-@Model.TrangThai">@DonHang.StatusText(Model.TrangThai)</span>
+</div>
+<div class="order-columns order-receipt">
+    <section class="surface reading-panel">
+        <h2>Thông tin nhận hàng</h2>
+        <dl class="order-meta">
+            <div><dt>Người nhận</dt><dd>@Model.HoTen</dd></div>
+            <div><dt>Số điện thoại</dt><dd>@Model.DienThoai</dd></div>
+            <div><dt>Địa chỉ</dt><dd>@Model.DiaChi</dd></div>
+            <div><dt>Phương thức thanh toán</dt><dd>@payment</dd></div>
+            @if (!string.IsNullOrWhiteSpace(Model.GhiChu))
+            {
+                <div><dt>Ghi chú</dt><dd>@Model.GhiChu</dd></div>
+            }
+        </dl>
+    </section>
+    <section class="surface order-summary">
+        <h2>Sản phẩm đã đặt</h2>
+        <ul class="line-list summary-lines">
+            @foreach (var item in Model.ChiTietDonHangs)
+            {
+                <li>
+                    <div class="line-product">
+                        <span class="line-image">
+                            @if (!string.IsNullOrWhiteSpace(item.SanPham?.HinhAnh))
+                            {
+                                <img src="@Url.Content(item.SanPham.HinhAnh)" alt="" />
+                            }
+                        </span>
+                        <span>
+                            <strong>@(item.SanPham?.Ten ?? "Sản phẩm #" + item.SanPhamId)</strong>
+                            <small>@item.SoLuong × @item.DonGia.ToString("N0", vi) ₫</small>
+                        </span>
+                    </div>
+                    <strong>@item.ThanhTien.ToString("N0", vi) ₫</strong>
+                </li>
+            }
+        </ul>
+        <dl class="cost-list"><div class="cost-total"><dt>Tổng cộng</dt><dd>@Model.TongTien.ToString("N0", vi) ₫</dd></div></dl>
+        <a class="button button-primary" asp-controller="Home" asp-action="Index">Về cửa hàng</a>
+    </section>
+</div>

@@ -1,0 +1,27 @@
+@model DanhMuc
+@{
+    var isEdit = Model.DanhMucId > 0;
+}
+<div class="page-heading"><h1>@ViewData["Title"]</h1></div>
+<div class="surface admin-edit">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.DanhMucId : (int?)null)" method="post" class="form-stack" novalidate>
+        @if (isEdit)
+        {
+            <input type="hidden" asp-for="DanhMucId" />
+        }
+        <div>
+            <label asp-for="Ten" class="form-label">Tên danh mục</label>
+            <input asp-for="Ten" class="form-control" />
+            <span asp-validation-for="Ten" class="field-error"></span>
+        </div>
+        <div>
+            <label asp-for="DanhMucChaId" class="form-label">Danh mục cha</label>
+            <select asp-for="DanhMucChaId" asp-items="ViewBag.ListChaSelect" class="form-select"><option value="">Không có</option></select>
+            <span asp-validation-for="DanhMucChaId" class="field-error"></span>
+        </div>
+        <div class="admin-actions">
+            <button class="button button-primary" type="submit">@(isEdit ? "Lưu thay đổi" : "Thêm danh mục")</button>
+            <a class="button button-secondary" asp-action="Index">Quay lại</a>
+        </div>
+    </form>
+</div>

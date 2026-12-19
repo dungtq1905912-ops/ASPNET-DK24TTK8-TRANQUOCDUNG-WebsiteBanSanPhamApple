@@ -1,0 +1,108 @@
+@using OrchardTech.Utils
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] ?? "Cửa hàng") · Orchard Tech</title>
+    <link rel="icon" href="~/imgs/orchard-tech.png" type="image/png" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="storefront">
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <header class="store-header">
+        <div class="site-shell store-header-inner">
+            <partial name="_Brand" />
+            <nav class="store-nav" aria-label="Điều hướng chính">
+                <a asp-controller="Products" asp-action="Category" asp-route-id="1">iPhone</a>
+                <a asp-controller="Products" asp-action="Category" asp-route-id="3">Mac</a>
+                <a asp-controller="Products" asp-action="Category" asp-route-id="2">iPad</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="MyOrders" asp-action="Index">Đơn hàng của tôi</a>
+                }
+                else
+                {
+                    <a asp-controller="OrderTracking" asp-action="Index">Tra cứu đơn</a>
+                }
+            </nav>
+            <div class="store-tools">
+                <form class="store-search" asp-controller="Home" asp-action="Search" method="get" role="search">
+                    <input name="keyword" value="@ViewBag.Keyword" placeholder="Tìm kiếm" aria-label="Tìm sản phẩm" />
+                    <button type="submit" aria-label="Tìm kiếm"><span class="search-icon" aria-hidden="true"></span></button>
+                </form>
+                <a class="cart-link" asp-controller="Cart" asp-action="Index">
+                    Giỏ hàng <span id="cart-count" aria-label="Số lượng sản phẩm trong giỏ">@Context.GetCart().TongSoLuong</span>
+                </a>
+                @{
+                    var returnUrl = Context.Request.Method == "GET" && Context.Response.StatusCode == 200
+                        ? $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}"
+                        : Url.Action("Index", "Home");
+                }
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form class="store-account" asp-controller="Account" asp-action="Logout" method="post">
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path.StartsWithSegments("/checkout") || Context.Request.Path.StartsWithSegments("/account") ? Url.Action("Index", "Home") : returnUrl)" />
+                        @if (User.IsInRole("QuanTriVien"))
+                        {
+                            <a class="text-link" asp-controller="Admin" asp-action="Index">Quản trị</a>
+                        }
+                        else
+                        {
+                            <a class="text-link" asp-controller="Account" asp-action="Profile" title="@User.Identity.Name">Hồ sơ</a>
+                        }
+                        <button type="submit" class="button button-secondary">Đăng xuất</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="store-account">
+                        <a class="text-link" asp-controller="Account" asp-action="Register" asp-route-returnUrl="@(returnUrl == Url.Content("~/") ? null : returnUrl)">Đăng ký</a>
+                        <a class="button button-primary" asp-controller="Account" asp-action="Login"
+                           asp-route-returnUrl="@(returnUrl == Url.Content("~/") ? null : returnUrl)">Đăng nhập</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </header>
+    <partial name="_Toast" />
+    <main id="main-content" class="site-shell store-main">
+        @RenderBody()
+    </main>
+    <footer class="store-footer">
+        <div class="site-shell footer-grid">
+            <div>
+                <partial name="_Brand" />
+                <p>iPhone, Mac và iPad</p>
+            </div>
+            <nav aria-label="Mua sắm">
+                <strong>Mua sắm</strong>
+                <a asp-controller="Products" asp-action="Category" asp-route-id="1">iPhone</a>
+                <a asp-controller="Products" asp-action="Category" asp-route-id="3">Mac</a>
+                <a asp-controller="Products" asp-action="Category" asp-route-id="2">iPad</a>
+            </nav>
+            <nav aria-label="Hỗ trợ">
+                <strong>Hỗ trợ</strong>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Account" asp-action="Profile">Hồ sơ cá nhân</a>
+                }
+                <a asp-controller="OrderTracking" asp-action="Index">Tra cứu đơn hàng</a>
+                <a asp-controller="Home" asp-action="Privacy">Chính sách bảo mật</a>
+            </nav>
+        </div>
+        <div class="site-shell footer-bottom">
+            <span>© @DateTime.Now.Year Orchard Tech</span>
+            @if (User.Identity?.IsAuthenticated != true || User.IsInRole("QuanTriVien"))
+            {
+                <a asp-controller="Admin" asp-action="Index">Khu vực quản trị</a>
+            }
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

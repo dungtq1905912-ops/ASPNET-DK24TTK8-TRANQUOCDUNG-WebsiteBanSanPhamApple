@@ -1,0 +1,70 @@
+@model OrchardTech.Models.ViewModels.OrderHistoryVM
+@using System.Globalization
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+<div class="page-heading">
+    <h1>Đơn hàng của tôi</h1>
+    @if (Model.Total > 0)
+    {
+        <p>@Model.Total đơn hàng · Mới nhất trước</p>
+    }
+</div>
+@if (Model.Total == 0)
+{
+    <section class="surface empty-state">
+        <h2>Bạn chưa có đơn hàng nào</h2>
+        <a class="button button-primary" asp-controller="Home" asp-action="Index">Khám phá sản phẩm</a>
+    </section>
+}
+else
+{
+    <ul class="order-history">
+        @foreach (var order in Model.Orders)
+        {
+            <li class="surface history-card">
+                <div class="history-header">
+                    <strong>@order.MaDon</strong>
+                    <span class="status-label status-@order.TrangThai">@DonHang.StatusText(order.TrangThai)</span>
+                </div>
+                <div class="history-body">
+                    <div class="line-product">
+                        @if (!string.IsNullOrWhiteSpace(order.HinhAnh))
+                        {
+                            <span class="line-image"><img src="@Url.Content(order.HinhAnh)" alt="" loading="lazy" /></span>
+                        }
+                        <span>
+                            <strong>@(order.TenSanPham ?? "Sản phẩm đã đặt")</strong>
+                            <small>@order.NgayTao.ToString("dd/MM/yyyy · HH:mm")</small>
+                        </span>
+                    </div>
+                    <div class="history-amount">
+                        <small>@order.SoLuong sản phẩm</small>
+                        <strong>@order.TongTien.ToString("N0", vi) ₫</strong>
+                    </div>
+                    <a class="button button-secondary" asp-action="Detail" asp-route-id="@order.Id"
+                       asp-route-page="@(Model.Page > 1 ? Model.Page : (int?)null)" aria-label="Xem chi tiết đơn @order.MaDon">
+                        Xem chi tiết <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </li>
+        }
+    </ul>
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="catalog-pagination" aria-label="Phân trang đơn hàng">
+            @if (Model.Page > 1)
+            {
+                <a class="button button-secondary" asp-action="Index" asp-route-page="@(Model.Page - 1)">Trang trước</a>
+            }
+            <span>Trang @Model.Page / @Model.TotalPages</span>
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a class="button button-secondary" asp-action="Index" asp-route-page="@(Model.Page + 1)">Trang sau</a>
+            }
+        </nav>
+    }
+}
+<p class="history-lookup"><a class="text-link" asp-controller="OrderTracking" asp-action="Index">Tra cứu đơn cũ bằng số điện thoại</a></p>

@@ -1,0 +1,71 @@
+@model OrchardTech.Controllers.OrdersIndexVM
+@{
+    ViewData["Title"] = "Đơn hàng";
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+    string PageLink(int page) => Url.Action("Index", new
+    {
+        q = Model.Q, status = Model.Status, from = Model.From?.ToString("yyyy-MM-dd"),
+        to = Model.To?.ToString("yyyy-MM-dd"), page, pageSize = Model.PageSize
+    })!;
+}
+<div class="page-heading"><h1>Đơn hàng</h1><p>@Model.Total đơn hàng</p></div>
+<form asp-action="Index" method="get" class="admin-order-filter" novalidate>
+    <div>
+        <label for="order-query" class="form-label">Mã đơn, tên hoặc số điện thoại</label>
+        <input id="order-query" name="q" value="@Model.Q" class="form-control" />
+    </div>
+    <div>
+        <label for="status" class="form-label">Trạng thái</label>
+        <select id="status" name="status" class="form-select">
+            <option value="">Tất cả</option>
+            @for (var status = 0; status <= 4; status++)
+            {
+                <option value="@status" selected="@(Model.Status == status)">@DonHang.StatusText(status)</option>
+            }
+        </select>
+    </div>
+    <div><label for="from" class="form-label">Từ ngày</label><input id="from" type="date" name="from" value="@(Model.From?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+    <div><label for="to" class="form-label">Đến ngày</label><input id="to" type="date" name="to" value="@(Model.To?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+    <div><label for="pageSize" class="form-label">Số dòng</label><input id="pageSize" type="number" name="pageSize" value="@Model.PageSize" min="1" max="100" class="form-control" /></div>
+    <button class="button button-secondary" type="submit">Lọc đơn</button>
+</form>
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead><tr>
+            <th scope="col">Mã đơn</th><th scope="col">Ngày tạo</th><th scope="col">Khách hàng</th>
+            <th scope="col">Số lượng</th><th scope="col" class="text-end">Tổng tiền</th><th scope="col">Trạng thái</th><th scope="col">Chi tiết</th>
+        </tr></thead>
+        <tbody>
+            @foreach (var order in Model.Items)
+            {
+                <tr>
+                    <td><strong>@order.MaDon</strong></td>
+                    <td class="text-nowrap">@order.NgayTao.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td><strong>@order.HoTen</strong><br /><small>@order.DienThoai</small></td>
+                    <td>@order.SoLuong</td>
+                    <td class="text-end text-nowrap">@order.TongTien.ToString("N0", vi) ₫</td>
+                    <td><span class="status-label text-nowrap">@DonHang.StatusText(order.TrangThai)</span></td>
+                    <td><a class="btn btn-sm btn-outline-primary" asp-action="Detail" asp-route-id="@order.DonHangId">Xem</a></td>
+                </tr>
+            }
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="7">Không tìm thấy đơn hàng.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (Model.TotalPages > 1)
+{
+    <nav class="catalog-pagination" aria-label="Phân trang đơn hàng">
+        @if (Model.Page > 1)
+        {
+            <a class="button button-secondary" href="@PageLink(Model.Page - 1)">← Trang trước</a>
+        }
+        <span>Trang @Model.Page / @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a class="button button-secondary" href="@PageLink(Model.Page + 1)">Trang sau →</a>
+        }
+    </nav>
+}

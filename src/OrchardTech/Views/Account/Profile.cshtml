@@ -1,0 +1,33 @@
+@model OrchardTech.Models.ViewModels.ProfileVM
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+}
+<div class="page-heading"><h1>Hồ sơ cá nhân</h1></div>
+<div class="order-columns">
+    <form asp-action="Profile" method="post" class="surface form-stack" novalidate>
+        <h2>Thông tin nhận hàng</h2>
+        <p class="subtle mb-0">Thông tin này sẽ được điền sẵn khi bạn đặt hàng. Bạn có thể chỉnh lại cho từng đơn.</p>
+        <div>
+            <label asp-for="HoTen" class="form-label">Họ và tên</label>
+            <input asp-for="HoTen" class="form-control" autocomplete="name" />
+            <span asp-validation-for="HoTen" class="field-error"></span>
+        </div>
+        <div>
+            <label asp-for="Sdt" class="form-label">Số điện thoại di động</label>
+            <input asp-for="Sdt" class="form-control" type="tel" autocomplete="tel" placeholder="0912345678" />
+            <span asp-validation-for="Sdt" class="field-error"></span>
+        </div>
+        <div>
+            <label asp-for="DiaChi" class="form-label">Địa chỉ giao hàng</label>
+            <textarea asp-for="DiaChi" class="form-control" rows="3" autocomplete="street-address"></textarea>
+            <span asp-validation-for="DiaChi" class="field-error"></span>
+        </div>
+        <button class="button button-primary" type="submit">Lưu thay đổi</button>
+    </form>
+    <aside class="surface order-summary form-stack">
+        <h2>Tài khoản</h2>
+        <div class="text-break"><small class="subtle">Email đăng nhập</small><br /><strong>@ViewData["Email"]</strong></div>
+        <a class="button button-secondary" asp-action="ChangePassword">Đổi mật khẩu</a>
+        <a class="button button-secondary" asp-controller="MyOrders" asp-action="Index">Đơn hàng của tôi</a>
+    </aside>
+</div>

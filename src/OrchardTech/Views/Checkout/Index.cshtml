@@ -1,0 +1,73 @@
+@model OrchardTech.Models.ViewModels.CheckoutVM
+@using System.Globalization
+@{
+    ViewData["Title"] = "Thanh toán";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+}
+<nav class="trail" aria-label="Đường dẫn">
+    <a asp-controller="Cart" asp-action="Index">Giỏ hàng</a><span aria-hidden="true">/</span><span aria-current="page">Thanh toán</span>
+</nav>
+<div class="page-heading"><h1>Thanh toán</h1></div>
+
+@if (TempData["OrderError"] is string error)
+{
+    <p class="form-notice notice-error" role="alert">@error</p>
+}
+<form asp-action="PlaceOrder" method="post" class="order-columns" novalidate>
+    <section class="surface form-stack">
+        <h2>Thông tin nhận hàng</h2>
+        <div class="auth-fields-pair">
+            <div>
+                <label asp-for="HoTen" class="form-label"></label>
+                <input asp-for="HoTen" class="form-control" autocomplete="name" />
+                <span class="field-error" asp-validation-for="HoTen"></span>
+            </div>
+            <div>
+                <label asp-for="DienThoai" class="form-label"></label>
+                <input asp-for="DienThoai" class="form-control" type="tel" autocomplete="tel" />
+                <span class="field-error" asp-validation-for="DienThoai"></span>
+            </div>
+        </div>
+        <div>
+            <label asp-for="DiaChi" class="form-label"></label>
+            <textarea asp-for="DiaChi" class="form-control" rows="3" autocomplete="street-address"></textarea>
+            <span class="field-error" asp-validation-for="DiaChi"></span>
+        </div>
+        <div>
+            <label asp-for="GhiChu" class="form-label">Ghi chú <span class="subtle">(không bắt buộc)</span></label>
+            <textarea asp-for="GhiChu" class="form-control" rows="2"></textarea>
+            <span class="field-error" asp-validation-for="GhiChu"></span>
+        </div>
+        <div>
+            <div class="form-label">Phương thức thanh toán</div>
+            <p class="mb-0">Thanh toán khi nhận hàng (COD)</p>
+            <span class="field-error" asp-validation-for="PhuongThucThanhToan"></span>
+        </div>
+    </section>
+    <aside class="surface order-summary">
+        <h2>Đơn hàng của bạn</h2>
+        <ul class="line-list summary-lines">
+            @foreach (var item in Model.Items)
+            {
+                <li>
+                    <div class="line-product">
+                        <span class="line-image">
+                            @if (!string.IsNullOrWhiteSpace(item.HinhAnh))
+                            {
+                                <img src="@Url.Content(item.HinhAnh)" alt="" />
+                            }
+                        </span>
+                        <span><strong>@item.Ten</strong><small>Số lượng @item.SoLuong</small></span>
+                    </div>
+                    <strong>@item.ThanhTien.ToString("N0", vi) ₫</strong>
+                </li>
+            }
+        </ul>
+        <dl class="cost-list">
+            <div><dt>Tạm tính</dt><dd>@Model.SubTotal.ToString("N0", vi) ₫</dd></div>
+            <div><dt>Phí vận chuyển</dt><dd>@(Model.Shipping == 0 ? "Miễn phí" : Model.Shipping.ToString("N0", vi) + " ₫")</dd></div>
+            <div class="cost-total"><dt>Tổng cộng</dt><dd>@Model.Total.ToString("N0", vi) ₫</dd></div>
+        </dl>
+        <button class="button button-primary" type="submit">Đặt hàng <span aria-hidden="true">→</span></button>
+    </aside>
+</form>

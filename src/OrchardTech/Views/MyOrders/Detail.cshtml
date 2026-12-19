@@ -1,0 +1,13 @@
+@model DonHang
+@{
+    ViewData["Title"] = $"Đơn hàng {Model.MaDon}";
+    var pageNumber = (int?)ViewData["HistoryPage"];
+}
+
+<nav class="trail" aria-label="Điều hướng">
+    <a asp-action="Index" asp-route-page="@(pageNumber > 1 ? pageNumber : null)"><span aria-hidden="true">←</span> Đơn hàng của tôi</a>
+</nav>
+<div class="page-heading">
+    <h1>Chi tiết đơn hàng</h1>
+</div>
+<partial name="_OrderReceipt" model="Model" />

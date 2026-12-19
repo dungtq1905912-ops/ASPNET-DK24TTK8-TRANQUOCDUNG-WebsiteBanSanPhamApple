@@ -1,0 +1,27 @@
+@model IEnumerable<OrchardTech.Models.ViewModels.ProductCardVM>
+@using System.Globalization
+@{
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+}
+<div class="product-grid">
+    @foreach (var item in Model)
+    {
+        <a class="product-tile" asp-controller="Products" asp-action="Detail" asp-route-id="@item.Id">
+            <div class="tile-image">
+                @if (!string.IsNullOrWhiteSpace(item.HinhAnh))
+                {
+                    <img src="@Url.Content(item.HinhAnh)" alt="" loading="lazy" />
+                }
+                else
+                {
+                    <span>Chưa có hình ảnh</span>
+                }
+            </div>
+            <div class="tile-body">
+                <h3>@item.Ten</h3>
+                <span class="tile-price">@item.GiaBan.ToString("N0", vi) ₫</span>
+                <span class="tile-arrow" aria-hidden="true">↗</span>
+            </div>
+        </a>
+    }
+</div>

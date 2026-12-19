@@ -1,0 +1,36 @@
+@model OrchardTech.Models.ViewModels.RegisterVM
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Đăng ký";
+}
+
+<a class="auth-back" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]">← Quay lại đăng nhập</a>
+<h1>Đăng ký</h1>
+<form asp-action="Register" method="post" class="auth-form" novalidate>
+    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+    <div>
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" autocomplete="name" />
+        <span asp-validation-for="FullName" class="field-error"></span>
+    </div>
+    <div>
+        <label asp-for="Email" class="form-label">Email</label>
+        <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+        <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+    <div>
+        <label asp-for="Password" class="form-label"></label>
+        <div class="password-field">
+            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+            <button type="button" data-password-toggle="Password" aria-controls="Password" aria-label="Hiện mật khẩu">Hiện</button>
+        </div>
+        <span asp-validation-for="Password" class="field-error"></span>
+    </div>
+    <div>
+        <label asp-for="ConfirmPassword" class="form-label"></label>
+        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+    </div>
+    <div asp-validation-summary="ModelOnly" class="field-error" aria-live="polite"></div>
+    <button class="button button-primary auth-submit" type="submit">Tạo tài khoản <span aria-hidden="true">→</span></button>
+</form>

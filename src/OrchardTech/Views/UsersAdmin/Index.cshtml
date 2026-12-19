@@ -1,0 +1,52 @@
+@model OrchardTech.Controllers.UsersPage
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản lý người dùng";
+}
+<div class="page-heading">
+    <h1>Quản lý người dùng</h1>
+    <p>@Model.Total tài khoản</p>
+</div>
+<form asp-action="Index" method="get" class="admin-filter">
+    <input name="q" value="@Model.Query" type="search" class="form-control" placeholder="Tên, email hoặc số điện thoại" aria-label="Tìm người dùng" />
+    <button class="button button-primary">Tìm kiếm</button>
+    @if (!string.IsNullOrEmpty(Model.Query))
+    {
+        <a asp-action="Index" class="button button-secondary">Xóa bộ lọc</a>
+    }
+</form>
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>Người dùng</th><th>Điện thoại</th><th>Vai trò</th><th>Ngày tạo</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+        @foreach (var row in Model.Rows)
+        {
+            <tr>
+                <td><strong>@row.Name</strong><br /><small>@row.Email</small></td>
+                <td>@(row.Phone ?? "—")</td>
+                <td>@(row.Role == "QuanTriVien" ? "Quản trị viên" : "Khách hàng")</td>
+                <td>@row.Created.ToString("dd/MM/yyyy")</td>
+                <td><span class="status-label text-nowrap @(row.Active ? "status-3" : "status-4")">@(row.Active ? "Hoạt động" : "Đã khóa")</span></td>
+            </tr>
+        }
+        @if (Model.Total == 0)
+        {
+            <tr><td colspan="5">Không tìm thấy người dùng.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+@if (Model.Pages > 1)
+{
+    <nav class="catalog-pagination" aria-label="Phân trang người dùng">
+        @if (Model.Page > 1)
+        {
+            <a asp-action="Index" asp-route-q="@Model.Query" asp-route-page="@(Model.Page - 1)" class="button button-secondary">Trang trước</a>
+        }
+        <span>Trang @Model.Page / @Model.Pages</span>
+        @if (Model.Page < Model.Pages)
+        {
+            <a asp-action="Index" asp-route-q="@Model.Query" asp-route-page="@(Model.Page + 1)" class="button button-secondary">Trang sau</a>
+        }
+    </nav>
+}

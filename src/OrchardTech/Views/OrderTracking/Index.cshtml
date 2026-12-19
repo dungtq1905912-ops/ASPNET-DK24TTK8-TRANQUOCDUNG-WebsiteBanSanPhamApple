@@ -1,0 +1,63 @@
+@model OrchardTech.Models.ViewModels.OrderTrackingVM
+@using System.Globalization
+@{
+    ViewData["Title"] = "Tra cứu đơn hàng";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+<div class="page-heading">
+    <h1>Tra cứu đơn hàng</h1>
+    <p>Xem đơn hàng gần nhất theo số điện thoại đã đặt.</p>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <p><a asp-controller="MyOrders" asp-action="Index">Đăng nhập</a> để xem các đơn đã đặt bằng tài khoản của bạn.</p>
+    }
+    else
+    {
+        <p><a asp-controller="MyOrders" asp-action="Index">Xem tất cả đơn hàng của tôi</a></p>
+    }
+</div>
+<section class="surface tracking-form">
+    <form asp-action="Index" method="post" novalidate>
+        <label for="PhoneOrEmail" class="form-label">Số điện thoại</label>
+        <div class="tracking-input">
+            <input asp-for="PhoneOrEmail" type="tel" class="form-control" autocomplete="tel" />
+            <button class="button button-primary" type="submit">Tra cứu <span aria-hidden="true">→</span></button>
+        </div>
+        <div asp-validation-summary="ModelOnly" class="field-error" aria-live="polite"></div>
+    </form>
+</section>
+
+@if (Model.DonHangId > 0)
+{
+    <section class="surface tracking-result">
+        <div class="section-heading">
+            <h2>Đơn @Model.MaDon</h2>
+            <span class="status-label">@Model.TrangThaiText</span>
+        </div>
+        <dl class="order-meta">
+            <div><dt>Khách hàng</dt><dd>@Model.TenKhach</dd></div>
+            <div><dt>Số điện thoại</dt><dd>@Model.SoDienThoai</dd></div>
+            <div><dt>Ngày đặt</dt><dd>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd></div>
+            <div><dt>Địa chỉ</dt><dd>@Model.DiaChi</dd></div>
+        </dl>
+        <ul class="line-list summary-lines">
+            @foreach (var item in Model.Items)
+            {
+                <li>
+                    <div class="line-product">
+                        <span class="line-image">
+                            @if (!string.IsNullOrWhiteSpace(item.HinhAnh))
+                            {
+                                <img src="@Url.Content(item.HinhAnh)" alt="" />
+                            }
+                        </span>
+                        <span><strong>@item.TenSanPham</strong><small>Số lượng @item.SoLuong · @item.DonGia.ToString("N0", vi) ₫ / sản phẩm</small></span>
+                    </div>
+                    <strong>@item.ThanhTien.ToString("N0", vi) ₫</strong>
+                </li>
+            }
+        </ul>
+        <dl class="cost-list"><div class="cost-total"><dt>Tổng cộng</dt><dd>@Model.TongTien.ToString("N0", vi) ₫</dd></div></dl>
+    </section>
+}

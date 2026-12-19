@@ -1,0 +1,10 @@
+@model DonHang
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+<div class="page-heading">
+    <h1>Đặt hàng thành công</h1>
+    <a class="text-link" asp-controller="MyOrders" asp-action="Index">Đơn hàng của tôi <span aria-hidden="true">→</span></a>
+</div>
+<partial name="_OrderReceipt" model="Model" />

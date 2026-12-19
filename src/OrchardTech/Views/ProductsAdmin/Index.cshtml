@@ -1,0 +1,65 @@
+@model IEnumerable<SanPham>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Sản phẩm";
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+}
+<div class="catalog-heading">
+    <div class="page-heading"><h1>Sản phẩm</h1></div>
+    <a class="button button-primary" asp-action="Create">Thêm sản phẩm <span aria-hidden="true">+</span></a>
+</div>
+@if (TempData["msg"] is string notice)
+{
+    <p class="form-notice" role="status">@notice</p>
+}
+@if (TempData["err"] is string error)
+{
+    <p class="form-notice notice-error" role="alert">@error</p>
+}
+<form asp-action="Index" method="get" class="admin-filter">
+    <input name="q" value="@ViewBag.Q" class="form-control" placeholder="Tên sản phẩm" aria-label="Tên sản phẩm" />
+    <button class="button button-secondary" type="submit">Tìm sản phẩm</button>
+</form>
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Sản phẩm</th>
+                <th scope="col">Danh mục</th>
+                <th scope="col" class="text-end">Giá bán</th>
+                <th scope="col" class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <div class="line-product">
+                            <span class="line-image">
+                                @if (!string.IsNullOrWhiteSpace(item.HinhAnh))
+                                {
+                                    <img src="@Url.Content(item.HinhAnh)" alt="" loading="lazy" />
+                                }
+                            </span>
+                            <strong>@item.Ten</strong>
+                        </div>
+                    </td>
+                    <td>@item.DanhMuc?.Ten</td>
+                    <td class="text-end text-nowrap">@item.GiaBan.ToString("N0", vi) ₫</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.SanPhamId">Sửa</a>
+                        <form asp-action="Delete" asp-route-id="@item.SanPhamId" method="post" class="d-inline"
+                              data-confirm-delete="Bạn muốn xóa sản phẩm “@item.Ten”?">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="4">Không tìm thấy sản phẩm.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
